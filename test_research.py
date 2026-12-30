@@ -19,9 +19,9 @@ class ResearchTests(unittest.TestCase):
             ends = pd.date_range("2010-03-31", "2024-09-30", freq="QE")
             finance = pd.DataFrame(dict(period_end=ends, notice_date=ends + pd.Timedelta(days=45),
                                         roe=rng.normal(size=len(ends)), revenue_growth=rng.normal(size=len(ends)),
-                                        debt_ratio=rng.random(len(ends))))
+                                        profit_growth=rng.random(len(ends))))
             finance.to_csv(path / "financials.csv", index=False)
-            news = pd.DataFrame(dict(event_id=range(len(ends)), published=ends, score=rng.uniform(-1, 1, len(ends))))
+            news = pd.DataFrame(dict(event_id=range(len(ends)), published=ends, score=rng.uniform(0, 1, len(ends))))
             news.to_csv(path / "sentiment.csv", index=False)
             end = pd.Timestamp("2024-12-31")
             panel = quarterly_panel(path, end)
@@ -33,7 +33,7 @@ class ResearchTests(unittest.TestCase):
             cutoff = pd.Timestamp("2020-12-31")
             finance.loc[finance.notice_date > cutoff, "roe"] += 1000
             finance.to_csv(path / "financials.csv", index=False)
-            news.loc[news.published > cutoff, "score"] = -1
+            news.loc[news.published > cutoff, "score"] = 0
             news.to_csv(path / "sentiment.csv", index=False)
             bars.loc[bars.date > cutoff, "close"] *= 3
             bars.to_csv(path / "bars.csv", index=False)
